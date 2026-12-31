@@ -1,6 +1,6 @@
-# Execution-Reputation-Aware Edge Service Selection
+# ERIP: Edge Service Selection with Execution Reputation and Interactive Deadline Protection
 
-Core implementation for *Execution-Reputation-Aware Edge Service Selection with Interactive Deadline Protection in Shared Queues*.
+This repository provides the ERIP dispatcher, the EWMA-CC48 control, and the simulator for the four synthetic workloads in Supplementary Table S6. The calibration samples are included. No external dataset or cluster is needed for these runs.
 
 ERIP estimates execution slowdowns separately for each service class at each site. It uses those estimates to predict how much work remains in the site's shared queue. A slow inference job can therefore change where an interactive request goes without lowering the site's reputation for interactive service.
 
@@ -15,7 +15,7 @@ python3 simulate.py --full --output nominal.csv
 python3 simulate.py --full --clean --output clean.csv
 ```
 
-The default run uses seed 73101. The two full runs reproduce the ERIP-F and EWMA-CC48 rows in Supplementary Table S6. Add `--adaptive` to run ERIP-A on the same inputs. Each command writes a new CSV, replacing any file at the chosen path. The default path is `counts.csv`.
+The default run uses seed 73101. The two full runs reproduce the ERIP-F and EWMA-CC48 rows in Supplementary Table S6. Add `--adaptive` to run ERIP-A on the same inputs. Each simulation command writes a new CSV, replacing any file at the chosen path. The default path is `counts.csv`.
 
 Each seed from 73101 through 73124 defines four 60-second plans. Balanced traffic runs at 180 and 350 requests/s, video-heavy traffic at 350, and inference-heavy traffic at 375. Three serial workers share the same five service classes. Added return delays of 5, 18 and 32 ms rotate at 30 seconds. The clean run removes injected execution slowdowns while preserving arrivals and sample indices.
 
@@ -39,4 +39,4 @@ Class indices 0 through 4 correspond to desktop, video, interactive, inference a
 
 On each reply, including a late one, call `Budget.release(b, site, execution)` and `Router.feedback(h, site, key, execution, round_trip)`. Both durations must be in milliseconds. The implementation assumes one reply per admitted request. It buffers out-of-order replies until earlier assignments at that site have settled.
 
-This release covers the core policies and the four synthetic conditions. The trace replay, cluster deployment and two-host experiments use separate data and infrastructure.
+This release covers the core policies and the four synthetic conditions. The optional ERIP-A run uses these same synthetic workloads. The held-out NEP trace replay, parameter sweeps, other baselines, cluster deployments and two-host experiments are outside the scope of this release.
